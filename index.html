@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notes Board</title>
+</head>
+<body>
+    <h1>My Notes Board</h1>
+
+    <input id="noteInput" placeholder="Write a note...">
+    <button onclick="addNote()">Add Note</button>
+
+    <ul id="notesList"></ul>
+
+    <script>
+        async function loadNotes() {
+            const response = await fetch("/api/notes");
+            const notes = await response.json();
+
+            const list = document.getElementById("notesList");
+            list.innerHTML = "";
+
+            notes.forEach(note => {
+                const item = document.createElement("li");
+                item.textContent = note.text + " ";
+
+                const button = document.createElement("button");
+                button.textContent = "✕";
+                button.onclick = () => deleteNote(note.id);
+
+                item.appendChild(button);
+                list.appendChild(item);
+            });
+        }
+
+        async function addNote() {
+            const input = document.getElementById("noteInput");
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            await fetch("/api/notes", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ text: text })
+            });
+
+            input.value = "";
+            loadNotes();
+        }
+
+        async function deleteNote(id) {
+            await fetch(`/api/notes/${id}`, {
+                method: "DELETE"
+            });
+
+            loadNotes();
+        }
+
+        loadNotes();
+    </script>
+</body>
+</html>
